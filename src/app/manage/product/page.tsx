@@ -95,6 +95,13 @@ export default function Page() {
             onClick: () => router.push(`/manage/product/${id}/edit`),
           },
           {
+            label: "Kartu Stok",
+            onClick: () => {
+              const name = rows.find((r) => r._id === id)?.name ?? "";
+              router.push(`/manage/stock-journal?stokId=${id}&name=${encodeURIComponent(name)}`);
+            },
+          },
+          {
             label: "Hapus",
             destructive: true,
             onClick: () => handleDelete(id, idProduct),

@@ -1,3 +1,4 @@
+import { catatMutasi } from "@/lib/stokMutasi";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { paginationQuery, listOf, withList } from "@/utils/pagination";
@@ -160,6 +161,10 @@ export async function POST(req: Request) {
     });
 
     const data = await resStock.json();
+
+    if (resStock.ok) {
+      await catatMutasi(token, idOwner, { cabangId, produkId, sumber: "tambah_produk", note: "Produk baru" });
+    }
 
     return NextResponse.json(data, { status: resStock.status });
   } catch (error) {

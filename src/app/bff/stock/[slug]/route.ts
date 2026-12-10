@@ -1,3 +1,4 @@
+import { catatMutasi, isStrict } from "@/lib/stokMutasi";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
@@ -38,7 +39,6 @@ export async function PUT(req: Request, props: { params: Promise<{ slug: string 
       idOwner,
       name,
       code,
-      qty,
       harga,
       hargaModal,
       satuan,
@@ -58,6 +58,19 @@ export async function PUT(req: Request, props: { params: Promise<{ slug: string 
     const id = params.slug;
 
     const baseUrl = process.env.API_BASE_URL;
+
+    // mode ketat: qty tidak boleh diubah dari form edit, pakai qty yang tersimpan
+    let qty = body.qty;
+    if (await isStrict(token, idOwner)) {
+      const current = await fetch(`${baseUrl}/stok-cabang/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      }).then((r) => r.json()).catch(() => null);
+      const saved = current?.data?.qty;
+      if (typeof saved !== "number")
+        return NextResponse.json({ error: "Gagal membaca stok saat ini" }, { status: 500 });
+      qty = saved;
+    }
+
     const response = await fetch(`${baseUrl}/stok-cabang/${id}`, {
       method: "PUT",
       headers: {
@@ -81,6 +94,10 @@ export async function PUT(req: Request, props: { params: Promise<{ slug: string 
     });
 
     const data = await response.json();
+
+    if (response.ok) {
+      await catatMutasi(token, idOwner, { stokId: id, sumber: "edit_produk", note: "Edit produk" });
+    }
 
     return NextResponse.json(data, { status: response.status });
   } catch (error) {

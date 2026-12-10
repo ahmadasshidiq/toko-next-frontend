@@ -36,6 +36,7 @@ export default function Page() {
     imageDataUrl: "",
   });
   const SATUAN_OPTIONS = ["pcs", "g", "kg", "ons", "liter", "karung"];
+  const [strictMode, setStrictMode] = useState(false);
 
   const handleSave = async () => {
     const name = draft.name.trim();
@@ -63,7 +64,7 @@ export default function Page() {
       return;
     }
 
-    if (qty <= 0) {
+    if (qty <= 0 && !strictMode) {
       alert("Qty harus lebih dari 0.");
       return;
     }
@@ -256,6 +257,11 @@ export default function Page() {
     fetchBranchData();
     fetchBrandData();
     fetchCategoryData();
+    const user = JSON.parse(localStorage.getItem("user") ?? "{}");
+    fetch(`/bff/stock-mutasi/setting?id=${user._id}`)
+      .then((r) => r.json())
+      .then((res) => setStrictMode(Boolean(res.data?.strict)))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -395,15 +401,27 @@ export default function Page() {
 
           <div className="flex items-center gap-4">
             <span className="w-48 text-xs text-gray-600">Qty</span>
-            <input
-              value={draft.qty}
-              onChange={(e) =>
-                setDraft((p) => ({ ...p, qty: Number(e.target.value) }))
-              }
-              className="flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-jax-lime"
-              placeholder="0"
-              inputMode="numeric"
-            />
+            <div className="flex-1">
+              <input
+                value={draft.qty}
+                disabled={strictMode}
+                onChange={(e) =>
+                  setDraft((p) => ({ ...p, qty: Number(e.target.value) }))
+                }
+                className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-jax-lime disabled:bg-gray-50 disabled:text-gray-500"
+                placeholder="0"
+                inputMode="numeric"
+              />
+              {strictMode && (
+                <div className="mt-1 text-[11px] text-gray-500">
+                  Mode ketat aktif: ubah stok lewat{" "}
+                  <a href={`/manage/stock-journal?stokId=${id}&name=${encodeURIComponent(draft.name)}`} className="text-jax-limeDark underline">
+                    Stok Masuk/Keluar
+                  </a>
+                  .
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-4">

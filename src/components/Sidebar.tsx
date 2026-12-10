@@ -70,6 +70,7 @@ export default function Sidebar() {
           },
           { key: "merk", label: "Merk Produk", href: "/manage/product-brand" },
           { key: "barang", label: "Barang/Produk", href: "/manage/product" },
+          { key: "jurnal-stok", label: "Jurnal Stok", href: "/manage/stock-journal" },
         ],
       },
       {
