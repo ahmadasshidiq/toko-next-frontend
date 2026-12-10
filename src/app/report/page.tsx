@@ -30,10 +30,15 @@ export type Report = {
   jumlahTransaksi: number;
   kembalian: number;
   discountAmount?: number;
+  membershipsId?: string;
+  kasirName?: string;
   kasbon?: unknown;
   items?: { name: string; harga: number; qty: number }[];
+  member?: Member | null;
   branch: Branch;
 };
+
+type Member = { name: string; phone?: string; address?: string };
 
 function toInvoice(r: Report): InvoiceData {
   const items = (r.items ?? []).map((i) => ({ name: i.name, harga: Number(i.harga) || 0, qty: Number(i.qty) || 0 }));
@@ -42,8 +47,10 @@ function toInvoice(r: Report): InvoiceData {
     noInvoice: r.noInvoice?.toUpperCase() || "-",
     date: r.date,
     status: r.kasbon ? "Kasbon" : "Lunas",
-    customerName: r.name,
-    issuerName: r.branch?.name,
+    customerName: r.member?.name || r.name,
+    customerAddress: r.member?.address,
+    customerPhone: r.member?.phone,
+    issuerName: r.kasirName || r.branch?.name,
     issuerAddress: r.branch?.alamat,
     issuerPhone: r.branch?.noTeleponAdmin,
     items,
@@ -210,20 +217,20 @@ export default function Page() {
 
   const openPrint = async (r: Report) => {
     let items = r.items;
-    if (!items?.length) {
-      try {
-        const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-        const result = await fetch(
-          `/bff/pesanan?id=${user._id}&invoice=${encodeURIComponent(r.noInvoice)}`
-        );
-        const res = await result.json();
-        if (!result.ok) throw new Error(res?.error || "Gagal memuat item transaksi");
-        items = Array.isArray(res.data) ? res.data : [];
-      } catch (err) {
-        toast.error((err as Error).message);
-      }
+    let member: Member | null = null;
+    try {
+      const user = JSON.parse(localStorage.getItem("user") ?? "{}");
+      const params = new URLSearchParams({ id: user._id ?? "", invoice: r.noInvoice });
+      if (r.membershipsId) params.set("member", r.membershipsId);
+      const result = await fetch(`/bff/pesanan?${params}`);
+      const res = await result.json();
+      if (!result.ok) throw new Error(res?.error || "Gagal memuat detail transaksi");
+      if (!items?.length) items = Array.isArray(res.data) ? res.data : [];
+      member = res.member ?? null;
+    } catch (err) {
+      toast.error((err as Error).message);
     }
-    setPrinting(toInvoice({ ...r, items }));
+    setPrinting(toInvoice({ ...r, items, member }));
   };
 
   const fetchExportRows = async (): Promise<typeof rows | null> => {

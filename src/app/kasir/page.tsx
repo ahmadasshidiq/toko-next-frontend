@@ -282,6 +282,7 @@ export default function KasirPage() {
     const noInvoice = makeInvoice();
     const now = new Date();
     const date = nowRFC3339(now);
+    const kasir = JSON.parse(localStorage.getItem("user") ?? "{}");
     try {
       const result = await fetch("/bff/kasir", {
         method: "POST",
@@ -293,6 +294,8 @@ export default function KasirPage() {
           name: member?.name || customer.trim() || "Umum",
           membershipsId: member?._id ?? "",
           pelangganClientId: member && !member._id ? member.clientId ?? "" : "",
+          kasirId: kasir._id ?? "",
+          kasirName: kasir.name ?? "",
           poin: poinEarned,
           date,
           discountName: discount ? "Diskon" : "",
