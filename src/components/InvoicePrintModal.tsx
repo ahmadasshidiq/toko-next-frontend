@@ -21,6 +21,7 @@ export type InvoiceData = {
   discount: number;
   ongkir?: number;
   total: number;
+  dueDate?: string;
 };
 
 type Settings = {
@@ -94,6 +95,9 @@ function InvoiceSheet({ data, s }: { data: InvoiceData; s: Settings }) {
         <table style={{ flex: 1, borderCollapse: "collapse" }}>
           <tbody>
             <tr><td style={label}>No. Invoice</td><td style={val}>: {data.noInvoice}</td></tr>
+            {data.dueDate && (
+              <tr><td style={label}>Jatuh Tempo</td><td style={val}>: {formatDate(data.dueDate)}</td></tr>
+            )}
           </tbody>
         </table>
         <table style={{ flex: 1, borderCollapse: "collapse" }}>
@@ -175,6 +179,7 @@ export default function InvoicePrintModal({ data, onClose }: { data: InvoiceData
   const [s, setS] = useState<Settings>(loadSettings);
   const sheetRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [dueDate, setDueDate] = useState("");
 
   const update = (patch: Partial<Settings>) => {
     setS((prev) => {
@@ -276,6 +281,11 @@ export default function InvoicePrintModal({ data, onClose }: { data: InvoiceData
             </div>
 
             <label className="block">
+              <div className="mb-1 text-xs font-medium text-gray-600">Jatuh Tempo (opsional)</div>
+              <input type="date" className={input} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+              <div className="mt-1 text-[11px] text-gray-400">Kosongkan bila tidak ada jatuh tempo.</div>
+            </label>
+            <label className="block">
               <div className="mb-1 text-xs font-medium text-gray-600">Nama Perusahaan</div>
               <input className={input} value={s.companyName} onChange={(e) => update({ companyName: e.target.value })} />
             </label>
@@ -304,7 +314,7 @@ export default function InvoicePrintModal({ data, onClose }: { data: InvoiceData
 
           <div className="min-h-0 flex-1 overflow-auto bg-gray-100 p-5">
             <div ref={sheetRef} className="mx-auto w-[794px] max-w-none bg-white p-10 shadow-sm">
-              <InvoiceSheet data={data} s={s} />
+              <InvoiceSheet data={{ ...data, dueDate }} s={s} />
             </div>
           </div>
         </div>

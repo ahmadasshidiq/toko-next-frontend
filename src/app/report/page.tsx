@@ -198,7 +198,7 @@ export default function Page() {
         <td className="px-5 py-3 text-right">
           <button
             type="button"
-            onClick={() => setPrinting(toInvoice(r))}
+            onClick={() => openPrint(r)}
             className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs text-gray-700 hover:bg-gray-50"
           >
             <Printer className="h-3.5 w-3.5" /> Cetak
@@ -206,6 +206,24 @@ export default function Page() {
         </td>
       </tr>
     ));
+  };
+
+  const openPrint = async (r: Report) => {
+    let items = r.items;
+    if (!items?.length) {
+      try {
+        const user = JSON.parse(localStorage.getItem("user") ?? "{}");
+        const result = await fetch(
+          `/bff/pesanan?id=${user._id}&invoice=${encodeURIComponent(r.noInvoice)}`
+        );
+        const res = await result.json();
+        if (!result.ok) throw new Error(res?.error || "Gagal memuat item transaksi");
+        items = Array.isArray(res.data) ? res.data : [];
+      } catch (err) {
+        toast.error((err as Error).message);
+      }
+    }
+    setPrinting(toInvoice({ ...r, items }));
   };
 
   const fetchExportRows = async (): Promise<typeof rows | null> => {
@@ -392,7 +410,7 @@ export default function Page() {
         />
       </div>
 
-      <InvoicePrintModal data={printing} onClose={() => setPrinting(null)} />
+      <InvoicePrintModal key={printing?.noInvoice ?? "none"} data={printing} onClose={() => setPrinting(null)} />
     </AppShell>
   );
 }
