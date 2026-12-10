@@ -65,12 +65,9 @@ function formatDate(value: string) {
   return d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 }
 
-const MIN_ROWS = 5;
-
 /** Isi template invoice dengan inline style agar bisa disalin utuh ke iframe cetak. */
 function InvoiceSheet({ data, s }: { data: InvoiceData; s: Settings }) {
-  const rows = [...data.items];
-  while (rows.length < MIN_ROWS) rows.push({ name: "", qty: 0, harga: 0 });
+  const rows = data.items;
 
   const label: React.CSSProperties = { fontWeight: 700, width: 110, padding: "3px 0" };
   const val: React.CSSProperties = { borderBottom: "1px solid #d1d5db", padding: "3px 6px" };
@@ -135,6 +132,11 @@ function InvoiceSheet({ data, s }: { data: InvoiceData; s: Settings }) {
           </tr>
         </thead>
         <tbody>
+          {!rows.length && (
+            <tr>
+              <td colSpan={6} style={{ ...cell, textAlign: "center", color: "#6b7280" }}>Tidak ada item</td>
+            </tr>
+          )}
           {rows.map((it, i) => (
             <tr key={i}>
               <td style={{ ...cell, textAlign: "center" }}>{i + 1}</td>
