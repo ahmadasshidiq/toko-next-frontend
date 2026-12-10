@@ -70,7 +70,7 @@ function InvoiceSheet({ data, s }: { data: InvoiceData; s: Settings }) {
   const rows = data.items;
 
   const label: React.CSSProperties = { fontWeight: 700, width: 110, padding: "3px 0" };
-  const val: React.CSSProperties = { borderBottom: "1px solid #d1d5db", padding: "3px 6px" };
+  const val: React.CSSProperties = { padding: "3px 6px" };
   const cell: React.CSSProperties = { border: "1px solid #111", padding: "8px 6px" };
   const sumRow: React.CSSProperties = { borderBottom: "1px solid #d1d5db", padding: "5px 6px" };
   const h: React.CSSProperties = { fontWeight: 700, margin: "0 0 8px" };
@@ -89,7 +89,7 @@ function InvoiceSheet({ data, s }: { data: InvoiceData; s: Settings }) {
       </div>
 
       <div style={{ display: "flex", gap: 32, marginTop: 28 }}>
-        <table style={{ flex: 1, borderCollapse: "collapse" }}>
+        <table style={{ flex: 1, alignSelf: "flex-start", borderCollapse: "collapse" }}>
           <tbody>
             <tr><td style={label}>No. Invoice</td><td style={val}>: {data.noInvoice}</td></tr>
             {data.dueDate && (
@@ -97,7 +97,7 @@ function InvoiceSheet({ data, s }: { data: InvoiceData; s: Settings }) {
             )}
           </tbody>
         </table>
-        <table style={{ flex: 1, borderCollapse: "collapse" }}>
+        <table style={{ flex: 1, alignSelf: "flex-start", borderCollapse: "collapse" }}>
           <tbody>
             <tr><td style={label}>Tanggal</td><td style={val}>: {formatDate(data.date)}</td></tr>
             <tr><td style={label}>Status</td><td style={val}>: {data.status || "-"}</td></tr>
