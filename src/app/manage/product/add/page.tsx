@@ -1,5 +1,7 @@
 "use client";
 
+import { compressImage, MAX_IMAGE_MB } from "@/utils/image";
+
 import SaveButton from "@/components/SaveButton";
 
 import CurrencyInput from "@/components/CurrencyInput";
@@ -100,7 +102,11 @@ export default function Page() {
         return;
       }
 
-      if (!result.ok) throw new Error("Failed to save product data.");
+      if (result.status === 413) throw new Error("Gambar terlalu besar untuk diupload. Pilih gambar lain.");
+      if (!result.ok) {
+        const res = await result.json().catch(() => ({}));
+        throw new Error(res?.error || res?.message || "Gagal menyimpan produk");
+      }
 
       toast.success("Stock product successfully added.");
       router.push("/manage/product");
@@ -109,23 +115,14 @@ export default function Page() {
     }
   };
 
-  const handlePickImage = (file: File | null) => {
+  const handlePickImage = async (file: File | null) => {
     if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      toast.error("File harus berupa gambar");
-      return;
+    try {
+      const imageDataUrl = await compressImage(file);
+      setDraft((p) => ({ ...p, imageDataUrl }));
+    } catch (err) {
+      toast.error((err as Error).message);
     }
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setDraft((p) => ({
-        ...p,
-        imageDataUrl: reader.result as string,
-      }));
-    };
-
-    reader.readAsDataURL(file);
   };
 
   const fetchBranchData = async () => {
@@ -273,9 +270,17 @@ export default function Page() {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => handlePickImage(e.target.files?.[0] ?? null)}
+                  onChange={(e) => {
+                    handlePickImage(e.target.files?.[0] ?? null);
+                    e.target.value = "";
+                  }}
                 />
               </label>
+              <span className="text-[11px] text-gray-400">
+                JPG/PNG/WebP, maks. {MAX_IMAGE_MB} MB.
+                <br />
+                Otomatis dikecilkan saat diupload.
+              </span>
             </div>
           </div>
 
