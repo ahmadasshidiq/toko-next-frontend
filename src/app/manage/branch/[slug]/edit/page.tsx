@@ -1,5 +1,7 @@
 "use client";
 
+import SaveButton from "@/components/SaveButton";
+
 import AppShell from "@/components/AppShell";
 import SidebarTrigger from "@/components/SidebarTrigger";
 import { useRouter } from "@/lib/useAppRouter";
@@ -162,13 +164,7 @@ export default function Page() {
           >
             Batal
           </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            className="rounded-lg bg-jax-lime px-3 py-2 text-sm font-medium text-white hover:bg-jax-limeDark"
-          >
-            Simpan
-          </button>
+          <SaveButton onSave={handleSave} />
         </div>
       </div>
     </AppShell>

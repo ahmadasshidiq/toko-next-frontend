@@ -1,5 +1,7 @@
 "use client";
 
+import SaveButton from "@/components/SaveButton";
+
 import CurrencyInput from "@/components/CurrencyInput";
 
 import { Branch } from "@/app/manage/branch/page";
@@ -104,7 +106,10 @@ export default function Page() {
         return;
       }
 
-      if (!result.ok) throw new Error("Failed to save product data.");
+      if (!result.ok) {
+        const res = await result.json().catch(() => ({}));
+        throw new Error(res?.error || res?.message || "Gagal menyimpan produk");
+      }
 
       toast.success("Stock product successfully updated.");
       router.push("/manage/product");
@@ -229,9 +234,19 @@ export default function Page() {
     try {
       const res = await fetch(`/bff/stock/${id}`);
 
-      if (!res.ok) throw new Error("Failed to retrieve product brand data");
+      if (!res.ok) throw new Error("Gagal memuat data produk");
 
       const data = await res.json();
+
+      // gambar tersimpan di data produk (MinIO), bukan di stok
+      let image = "";
+      if (data.data?.produkId) {
+        const prod = await fetch(`/bff/product/${data.data.produkId}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+        const file: string = prod?.data?.file ?? "";
+        image = /^https?:\/\//.test(file) ? file : "";
+      }
 
       setDraft({
         _id: data.data._id ?? "",
@@ -245,7 +260,7 @@ export default function Page() {
         produkKategoriId: data.data.produkKategoriId ?? "",
         produkMerkId: data.data.produkMerkId ?? "",
         produkId: data.data.produkId ?? "",
-        imageDataUrl: data.data.image ?? "",
+        imageDataUrl: image,
       });
     
     } catch (err) {
@@ -479,13 +494,7 @@ export default function Page() {
           >
             Batal
           </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            className="rounded-lg bg-jax-lime px-3 py-2 text-sm font-medium text-white hover:bg-jax-limeDark"
-          >
-            Simpan
-          </button>
+          <SaveButton onSave={handleSave} />
         </div>
       </div>
     </AppShell>

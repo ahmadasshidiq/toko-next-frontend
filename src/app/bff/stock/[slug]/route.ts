@@ -89,11 +89,32 @@ export async function PUT(req: Request, props: { params: Promise<{ slug: string 
         produkKategoriId,
         produkMerkId,
         produkId,
-        image,
       }),
     });
 
     const data = await response.json();
+
+    // nama & gambar disimpan di data produk; gambar hanya dikirim bila diganti
+    if (response.ok && produkId) {
+      const form = new FormData();
+      form.append("data", JSON.stringify({ userId: idOwner, code, name }));
+      if (typeof image === "string" && image.startsWith("data:")) {
+        const blob = await (await fetch(image)).blob();
+        form.append("file", blob, `image.${blob.type.split("/")[1] || "png"}`);
+      }
+      const resProduct = await fetch(`${baseUrl}/produk/${idOwner}/get-by-owner/${produkId}/update`, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      if (!resProduct.ok) {
+        const err = await resProduct.json().catch(() => ({}));
+        return NextResponse.json(
+          { error: err.message || "Stok tersimpan, tapi gagal menyimpan nama/gambar produk" },
+          { status: resProduct.status }
+        );
+      }
+    }
 
     if (response.ok) {
       await catatMutasi(token, idOwner, { stokId: id, sumber: "edit_produk", note: "Edit produk" });

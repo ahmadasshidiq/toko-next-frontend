@@ -110,7 +110,7 @@ export async function POST(req: Request) {
     );
 
     if (fileBlob) {
-      productForm.append("file", fileBlob, "image.png");
+      productForm.append("file", fileBlob, `image.${fileBlob.type.split("/")[1] || "png"}`);
     }
 
     const resProduct = await fetch(
