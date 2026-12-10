@@ -23,7 +23,7 @@ export default function Page() {
     const code = draft.code.trim();
 
     if (!name || !code) {
-      alert("Mohon lengkapi: nama merk dan kode merk.");
+      toast.warning("Mohon lengkapi: nama merk dan kode merk.");
       return;
     }
 

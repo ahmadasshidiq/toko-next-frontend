@@ -22,7 +22,7 @@ export default function Page() {
     const nextCode = draft.code.trim();
 
     if (!nextName || !nextCode) {
-      alert("Mohon lengkapi: nama kategori dan kode kategori.");
+      toast.warning("Mohon lengkapi: nama kategori dan kode kategori.");
       return;
     }
 

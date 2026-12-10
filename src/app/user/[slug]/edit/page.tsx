@@ -34,7 +34,7 @@ export default function Page() {
     const password = draft.password;
 
     if (!name || !email || !cabangId) {
-      alert("Mohon lengkapi Nama, Email, Cabang, dan Role.");
+      toast.warning("Mohon lengkapi Nama, Email, Cabang, dan Role.");
       return;
     }
 

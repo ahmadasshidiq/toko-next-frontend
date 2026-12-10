@@ -60,14 +60,14 @@ export default function Page() {
       !produkMerkId ||
       !satuan
     ) {
-      alert(
+      toast.warning(
         "Mohon lengkapi: Nama, Kode Produk, Cabang, Kategori, Merk, dan Satuan."
       );
       return;
     }
 
-    if (qty <= 0 && !strictMode) {
-      alert("Qty harus lebih dari 0.");
+    if (!Number.isFinite(qty) || qty < 0) {
+      toast.warning("Qty tidak boleh negatif.");
       return;
     }
 
