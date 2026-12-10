@@ -7,7 +7,10 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSidebar } from "@/components/AppShell";
 import { toast } from "sonner";
 import { confirm } from "@/components/ConfirmDialog";
-import { HandCoins, ShoppingCart, Users } from "lucide-react";
+import { FileText, HandCoins, LayoutGrid, Package, ShoppingCart, UserRound, Users, type LucideIcon } from "lucide-react";
+
+/** Semua ikon sidebar memakai ukuran & ketebalan garis yang sama. */
+const navIcon = (Icon: LucideIcon) => <Icon className="h-5 w-5" strokeWidth={1.75} />;
 
 type NavItem =
   | {
@@ -46,30 +49,18 @@ export default function Sidebar() {
         key: "beranda",
         label: "Beranda",
         href: "/dashboard",
-        icon: (
-          <img
-            src="/beranda.svg"
-            alt="Beranda"
-            className="h-5 w-5 object-contain"
-          />
-        ),
+        icon: navIcon(LayoutGrid),
       },
       {
         key: "kasir",
         label: "Kasir",
         href: "/kasir",
-        icon: <ShoppingCart className="h-5 w-5" />,
+        icon: navIcon(ShoppingCart),
       },
       {
         key: "kelola-barang",
         label: "Kelola Barang",
-        icon: (
-          <img
-            src="/manage.svg"
-            alt="Kelola Barang"
-            className="h-5 w-5 object-contain"
-          />
-        ),
+        icon: navIcon(Package),
         children: [
           { key: "cabang", label: "Cabang", href: "/manage/branch" },
           {
@@ -85,37 +76,25 @@ export default function Sidebar() {
         key: "membership",
         label: "Membership",
         href: "/membership",
-        icon: <Users className="h-5 w-5" />,
+        icon: navIcon(Users),
       },
       {
         key: "kasbon",
         label: "Kasbon",
         href: "/kasbon",
-        icon: <HandCoins className="h-5 w-5" />,
+        icon: navIcon(HandCoins),
       },
       {
         key: "pengguna",
         label: "Pengguna",
         href: "/user",
-        icon: (
-          <img
-            src="/pengguna.svg"
-            alt="Pengguna"
-            className="h-5 w-5 object-contain"
-          />
-        ),
+        icon: navIcon(UserRound),
       },
       {
         key: "laporan",
         label: "Laporan",
         href: "/report",
-        icon: (
-          <img
-            src="/laporan.svg"
-            alt="Laporan"
-            className="h-5 w-5 object-contain"
-          />
-        ),
+        icon: navIcon(FileText),
       },
     ],
     []
