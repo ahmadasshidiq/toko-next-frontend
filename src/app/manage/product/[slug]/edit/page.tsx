@@ -1,5 +1,7 @@
 "use client";
 
+import CurrencyInput from "@/components/CurrencyInput";
+
 import { Branch } from "@/app/manage/branch/page";
 import { Brand } from "@/app/manage/product-brand/page";
 import { Category } from "@/app/manage/product-category/page";
@@ -408,30 +410,28 @@ export default function Page() {
             <span className="w-48 text-xs text-gray-600">
               Harga Jual per satuan
             </span>
-            <input
-              value={draft.harga}
-              onChange={(e) =>
-                setDraft((p) => ({ ...p, harga: Number(e.target.value) }))
-              }
-              className="flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-jax-lime"
-              placeholder="0"
-              inputMode="numeric"
-            />
+            <div className="flex-1">
+              <CurrencyInput
+                value={Number(draft.harga) || 0}
+                onChange={(v) => setDraft((p) => ({ ...p, harga: v }))}
+                className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-jax-lime"
+                placeholder="0"
+              />
+            </div>
           </div>
 
           <div className="flex items-center gap-4">
             <span className="w-48 text-xs text-gray-600">
               Harga Beli per satuan
             </span>
-            <input
-              value={draft.hargaModal}
-              onChange={(e) =>
-                setDraft((p) => ({ ...p, hargaModal: Number(e.target.value) }))
-              }
-              className="flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-jax-lime"
-              placeholder="0"
-              inputMode="numeric"
-            />
+            <div className="flex-1">
+              <CurrencyInput
+                value={Number(draft.hargaModal) || 0}
+                onChange={(v) => setDraft((p) => ({ ...p, hargaModal: v }))}
+                className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-jax-lime"
+                placeholder="0"
+              />
+            </div>
           </div>
 
           <div className="flex items-center gap-4">

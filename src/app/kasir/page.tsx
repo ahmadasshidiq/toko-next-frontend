@@ -1,5 +1,7 @@
 "use client";
 
+import CurrencyInput from "@/components/CurrencyInput";
+
 import AppShell from "@/components/AppShell";
 import SidebarTrigger from "@/components/SidebarTrigger";
 import { useRouter } from "@/lib/useAppRouter";
@@ -631,14 +633,24 @@ export default function KasirPage() {
 
               {/* Diskon */}
               <div className="relative">
-                <input
-                  type="number"
-                  min={0}
-                  value={discountAmount || ""}
-                  onChange={(e) => setDiscountAmount(Math.max(0, Number(e.target.value) || 0))}
-                  placeholder={discountUnit === "rp" ? "Diskon (Rp)" : "Diskon (%)"}
-                  className="h-10 w-full rounded-lg border border-gray-200 pl-3 pr-24 text-sm [appearance:textfield] focus:border-jax-lime focus:outline-none focus:ring-2 focus:ring-jax-lime/20 [&::-webkit-inner-spin-button]:appearance-none"
-                />
+                {discountUnit === "rp" ? (
+                  <CurrencyInput
+                    value={discountAmount}
+                    onChange={setDiscountAmount}
+                    placeholder="Diskon"
+                    className="h-10 rounded-lg border border-gray-200 pl-3 pr-24 text-sm focus:border-jax-lime focus:outline-none focus:ring-2 focus:ring-jax-lime/20"
+                  />
+                ) : (
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={discountAmount || ""}
+                    onChange={(e) => setDiscountAmount(Math.min(100, Math.max(0, Number(e.target.value) || 0)))}
+                    placeholder="Diskon (%)"
+                    className="h-10 w-full rounded-lg border border-gray-200 pl-3 pr-24 text-sm [appearance:textfield] focus:border-jax-lime focus:outline-none focus:ring-2 focus:ring-jax-lime/20 [&::-webkit-inner-spin-button]:appearance-none"
+                  />
+                )}
                 <div className="absolute inset-y-1 right-1 flex rounded-md bg-gray-100 p-0.5">
                   {(["rp", "%"] as const).map((u) => (
                     <button
@@ -705,17 +717,12 @@ export default function KasirPage() {
               )}
 
               <div>
-                <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">Rp</span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={bayar || ""}
-                    onChange={(e) => setBayar(Math.max(0, Number(e.target.value) || 0))}
-                    placeholder={isKasbon ? "Uang muka (boleh 0)" : "Jumlah bayar (tunai)"}
-                    className="h-10 w-full rounded-lg border border-gray-200 pl-9 pr-3 text-sm font-medium [appearance:textfield] focus:border-jax-lime focus:outline-none focus:ring-2 focus:ring-jax-lime/20 [&::-webkit-inner-spin-button]:appearance-none"
-                  />
-                </div>
+                <CurrencyInput
+                  value={bayar}
+                  onChange={setBayar}
+                  placeholder={isKasbon ? "Uang muka (boleh 0)" : "Jumlah bayar (tunai)"}
+                  className="h-10 rounded-lg border border-gray-200 pr-3 text-sm font-medium focus:border-jax-lime focus:outline-none focus:ring-2 focus:ring-jax-lime/20"
+                />
 
                 {!isKasbon && quickCash.length > 0 && (
                   <div className="mt-2 grid grid-cols-4 gap-1.5">
