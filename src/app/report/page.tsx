@@ -220,7 +220,7 @@ export default function Page() {
     let member: Member | null = null;
     try {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-      const params = new URLSearchParams({ id: user._id ?? "", invoice: r.noInvoice });
+      const params = new URLSearchParams({ id: (user.ownerId || user._id) ?? "", invoice: r.noInvoice });
       if (r.membershipsId) params.set("member", r.membershipsId);
       const result = await fetch(`/bff/pesanan?${params}`);
       const res = await result.json();
@@ -236,7 +236,7 @@ export default function Page() {
   const fetchExportRows = async (): Promise<typeof rows | null> => {
     try {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-      const result = await fetch(`/bff/transaction?id=${user._id}&${exportQuery}`);
+      const result = await fetch(`/bff/transaction?id=${(user.ownerId || user._id)}&${exportQuery}`);
       const res = await result.json();
       if (!result.ok) throw new Error(res?.error || "Failed to load data");
       return listOf(res.data);
@@ -269,7 +269,7 @@ export default function Page() {
     try {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
 
-      const result = await fetch(`/bff/transaction?id=${user._id}&${query}`, {
+      const result = await fetch(`/bff/transaction?id=${(user.ownerId || user._id)}&${query}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",

@@ -33,7 +33,7 @@ export default function MembershipPage() {
     setIsLoading(true);
     try {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-      const result = await fetch(`/bff/membership?id=${user._id}&cabang=${cabang}`);
+      const result = await fetch(`/bff/membership?id=${(user.ownerId || user._id)}&cabang=${cabang}`);
       if (result.status === 401) return handleUnauthorized();
       const res = await result.json();
       if (!result.ok) throw new Error(res?.error || res?.message || "Gagal memuat member");
@@ -48,7 +48,7 @@ export default function MembershipPage() {
   useEffect(() => {
     (async () => {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-      const result = await fetch(`/bff/branch?id=${user._id}`);
+      const result = await fetch(`/bff/branch?id=${(user.ownerId || user._id)}`);
       if (!result.ok) return;
       const res = await result.json();
       setBranches(Array.isArray(res.data) ? res.data : res.data?.items ?? []);

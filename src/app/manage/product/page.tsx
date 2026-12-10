@@ -339,7 +339,7 @@ export default function Page() {
 
       const formData = new FormData();
       formData.append("file", importFile);
-      formData.append("idOwner", user._id);
+      formData.append("idOwner", (user.ownerId || user._id));
 
       const res = await fetch("/bff/stock/import", {
         method: "POST",
@@ -400,7 +400,7 @@ export default function Page() {
   const fetchExportRows = async (): Promise<typeof rows | null> => {
     try {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-      const result = await fetch(`/bff/stock?id=${user._id}&${exportQuery}`);
+      const result = await fetch(`/bff/stock?id=${(user.ownerId || user._id)}&${exportQuery}`);
       const res = await result.json();
       if (!result.ok) throw new Error(res?.error || "Failed to load data");
       return listOf(res.data);
@@ -437,7 +437,7 @@ export default function Page() {
     try {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
 
-      const result = await fetch(`/bff/stock?id=${user._id}&${query}`, {
+      const result = await fetch(`/bff/stock?id=${(user.ownerId || user._id)}&${query}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",

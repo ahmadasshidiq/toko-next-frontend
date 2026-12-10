@@ -125,7 +125,7 @@ export default function KasirPage() {
     (async () => {
       try {
         const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-        const result = await fetch(`/bff/branch?id=${user._id}`);
+        const result = await fetch(`/bff/branch?id=${(user.ownerId || user._id)}`);
         if (result.status === 401) return handleUnauthorized();
         const res = await result.json();
         if (!result.ok) throw new Error(res?.error || "Gagal memuat cabang");
@@ -146,7 +146,7 @@ export default function KasirPage() {
       setIsLoadingProducts(true);
       try {
         const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-        const qs = new URLSearchParams({ id: user._id, cabang: cabangId, page: "1", limit: "60" });
+        const qs = new URLSearchParams({ id: (user.ownerId || user._id), cabang: cabangId, page: "1", limit: "60" });
         if (search.trim()) qs.set("search", search.trim());
         const result = await fetch(`/bff/stock?${qs}`);
         if (result.status === 401) return handleUnauthorized();
@@ -166,7 +166,7 @@ export default function KasirPage() {
     if (!cabangId) return;
     try {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-      const result = await fetch(`/bff/membership?id=${user._id}&cabang=${cabangId}`);
+      const result = await fetch(`/bff/membership?id=${(user.ownerId || user._id)}&cabang=${cabangId}`);
       if (!result.ok) return;
       const res = await result.json();
       setMembers(res.data ?? []);

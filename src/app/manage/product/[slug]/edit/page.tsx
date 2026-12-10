@@ -82,7 +82,7 @@ export default function Page() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          idOwner: user._id,
+          idOwner: (user.ownerId || user._id),
           name,
           code,
           qty,
@@ -135,7 +135,7 @@ export default function Page() {
     try {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
 
-      const result = await fetch(`/bff/branch?id=${user._id}`, {
+      const result = await fetch(`/bff/branch?id=${(user.ownerId || user._id)}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -166,7 +166,7 @@ export default function Page() {
     try {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
 
-      const result = await fetch(`/bff/product-category?id=${user._id}`, {
+      const result = await fetch(`/bff/product-category?id=${(user.ownerId || user._id)}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -197,7 +197,7 @@ export default function Page() {
     try {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
 
-      const result = await fetch(`/bff/product-brand?id=${user._id}`, {
+      const result = await fetch(`/bff/product-brand?id=${(user.ownerId || user._id)}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -267,7 +267,7 @@ export default function Page() {
     fetchBrandData();
     fetchCategoryData();
     const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-    fetch(`/bff/stock-mutasi/setting?id=${user._id}`)
+    fetch(`/bff/stock-mutasi/setting?id=${(user.ownerId || user._id)}`)
       .then((r) => r.json())
       .then((res) => setStrictMode(Boolean(res.data?.strict)))
       .catch(() => {});

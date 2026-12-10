@@ -48,11 +48,18 @@ export default function LoginPage() {
 
       const data = res.data;
 
+      // ownerId/ownerEmail: karyawan (admin/kasir/gudang) memakai data milik owner-nya
       const user = {
         _id: data._id,
         name: data.name,
         email: data.email,
         store: data.store,
+        role: data.role,
+        owner: Boolean(data.owner),
+        parent: data.parent ?? null,
+        cabangId: data.cabangId ?? "",
+        ownerId: data.ownerId || data._id,
+        ownerEmail: data.ownerEmail || data.email,
       };
 
       localStorage.setItem("user", JSON.stringify(user));

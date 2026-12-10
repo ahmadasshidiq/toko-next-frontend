@@ -101,7 +101,7 @@ function JournalPage() {
 
   const fetchRows = async (q: string) => {
     const user = getUser();
-    const result = await fetch(`/bff/stock-mutasi?id=${user._id}&${q}&${filterQs}`);
+    const result = await fetch(`/bff/stock-mutasi?id=${(user.ownerId || user._id)}&${q}&${filterQs}`);
     if (result.status === 401) {
       await handleUnauthorized();
       return null;
@@ -132,11 +132,11 @@ function JournalPage() {
 
   useEffect(() => {
     const user = getUser();
-    fetch(`/bff/branch?id=${user._id}`)
+    fetch(`/bff/branch?id=${(user.ownerId || user._id)}`)
       .then((r) => r.json())
       .then((res) => setBranches(listOf(res.data)))
       .catch(() => {});
-    fetch(`/bff/stock-mutasi/setting?id=${user._id}`)
+    fetch(`/bff/stock-mutasi/setting?id=${(user.ownerId || user._id)}`)
       .then((r) => r.json())
       .then((res) => setStrict(Boolean(res.data?.strict)))
       .catch(() => {})
@@ -152,7 +152,7 @@ function JournalPage() {
   const toggleStrict = async () => {
     const next = !strict;
     const user = getUser();
-    const result = await fetch(`/bff/stock-mutasi/setting?id=${user._id}`, {
+    const result = await fetch(`/bff/stock-mutasi/setting?id=${(user.ownerId || user._id)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ strict: next }),
@@ -395,7 +395,7 @@ function MutasiForm({
     const t = setTimeout(async () => {
       try {
         const user = getUser();
-        const qs = new URLSearchParams({ id: user._id ?? "", page: "1", limit: "20" });
+        const qs = new URLSearchParams({ id: (user.ownerId || user._id) ?? "", page: "1", limit: "20" });
         if (stokSearch.trim()) qs.set("search", stokSearch.trim());
         const res = await fetch(`/bff/stock?${qs}`).then((r) => r.json());
         const list = listOf<StokOption>(res.data);
@@ -428,7 +428,7 @@ function MutasiForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          idOwner: user._id,
+          idOwner: (user.ownerId || user._id),
           stokId: stok._id,
           tipe,
           qty: n,

@@ -54,7 +54,7 @@ export default function DashboardPage() {
     setIsLoadingDashboard(true);
     try {
       const user = JSON.parse(localStorage.getItem('user') ?? '{}');
-      const result = await fetch(`/bff/dashboard?id=${user._id}`, {
+      const result = await fetch(`/bff/dashboard?id=${(user.ownerId || user._id)}`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
       });
@@ -120,7 +120,7 @@ export default function DashboardPage() {
     setIsLoadingProducts(true);
     try {
       const user = JSON.parse(localStorage.getItem('user') ?? '{}');
-      const result = await fetch(`/bff/stock?id=${user._id}`, {
+      const result = await fetch(`/bff/stock?id=${(user.ownerId || user._id)}`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
       });

@@ -62,7 +62,7 @@ export default function KasbonPage() {
     setIsLoading(true);
     try {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-      const result = await fetch(`/bff/kasbon?id=${user._id}&cabang=${cabang}`);
+      const result = await fetch(`/bff/kasbon?id=${(user.ownerId || user._id)}&cabang=${cabang}`);
       if (result.status === 401) return handleUnauthorized();
       const res = await result.json();
       if (!result.ok) throw new Error(res?.error || res?.message || "Gagal memuat kasbon");
@@ -79,7 +79,7 @@ export default function KasbonPage() {
   useEffect(() => {
     (async () => {
       const user = JSON.parse(localStorage.getItem("user") ?? "{}");
-      const result = await fetch(`/bff/branch?id=${user._id}`);
+      const result = await fetch(`/bff/branch?id=${(user.ownerId || user._id)}`);
       if (!result.ok) return;
       const res = await result.json();
       setBranches(Array.isArray(res.data) ? res.data : res.data?.items ?? []);
