@@ -13,6 +13,8 @@ import TableSkeleton from "@/components/TableSkeleton";
 import TableEmpty from "@/components/TableEmpty";
 import ActionMenu from "@/components/ActionMenu";
 import { toast } from "sonner";
+import { Printer } from "lucide-react";
+import InvoicePrintModal, { InvoiceData } from "@/components/InvoicePrintModal";
 
 export type Report = {
   _id: string;
@@ -27,8 +29,29 @@ export type Report = {
   subJumlahTransaksi: number;
   jumlahTransaksi: number;
   kembalian: number;
+  discountAmount?: number;
+  kasbon?: unknown;
+  items?: { name: string; harga: number; qty: number }[];
   branch: Branch;
 };
+
+function toInvoice(r: Report): InvoiceData {
+  const items = (r.items ?? []).map((i) => ({ name: i.name, harga: Number(i.harga) || 0, qty: Number(i.qty) || 0 }));
+  const subTotal = r.subJumlahTransaksi || items.reduce((a, i) => a + i.harga * i.qty, 0) || r.jumlahTransaksi;
+  return {
+    noInvoice: r.noInvoice?.toUpperCase() || "-",
+    date: r.date,
+    status: r.kasbon ? "Kasbon" : "Lunas",
+    customerName: r.name,
+    issuerName: r.branch?.name,
+    issuerAddress: r.branch?.alamat,
+    issuerPhone: r.branch?.noTeleponAdmin,
+    items,
+    subTotal,
+    discount: Math.max(0, subTotal - r.jumlahTransaksi),
+    total: r.jumlahTransaksi,
+  };
+}
 
 export default function Page() {
   const router = useRouter();
@@ -36,6 +59,7 @@ export default function Page() {
   const [showFilter, setShowFilter] = useState(false);
   const [filterText, setFilterText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [printing, setPrinting] = useState<InvoiceData | null>(null);
   const [openColumns, setOpenColumns] = useState(false);
   const [openAction, setOpenAction] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
@@ -171,6 +195,15 @@ export default function Page() {
             {r.jumlahTransaksi.toLocaleString("id")}
           </td>
         )}
+        <td className="px-5 py-3 text-right">
+          <button
+            type="button"
+            onClick={() => setPrinting(toInvoice(r))}
+            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs text-gray-700 hover:bg-gray-50"
+          >
+            <Printer className="h-3.5 w-3.5" /> Cetak
+          </button>
+        </td>
       </tr>
     ));
   };
@@ -358,6 +391,8 @@ export default function Page() {
           onPageSizeChange={setPageSize}
         />
       </div>
+
+      <InvoicePrintModal data={printing} onClose={() => setPrinting(null)} />
     </AppShell>
   );
 }
