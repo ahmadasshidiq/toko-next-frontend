@@ -9,7 +9,7 @@ import TableSkeleton from "@/components/TableSkeleton";
 import TableEmpty from "@/components/TableEmpty";
 import { ImageOff } from "lucide-react";
 import ActionMenu from "@/components/ActionMenu";
-import { cn, exportToExcel } from "@/utils/helper";
+import { cn, exportToExcel, formatRupiah } from "@/utils/helper";
 import { useRouter } from "@/lib/useAppRouter";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -417,8 +417,8 @@ export default function Page() {
         if (key === "brand") return r.produkMerk?.name || "-";
         if (key === "qty") return r.qty;
         if (key === "branch") return r.cabang?.name || "-";
-        if (key === "sellPrice") return r.harga?.toLocaleString("id-ID");
-        if (key === "buyPrice") return r.hargaModal?.toLocaleString("id-ID");
+        if (key === "sellPrice") return formatRupiah(r.harga);
+        if (key === "buyPrice") return formatRupiah(r.hargaModal);
         return "";
       })
     );

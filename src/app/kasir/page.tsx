@@ -819,8 +819,8 @@ export default function KasirPage() {
                 <div key={i.stokId} className="mb-1">
                   <div>{i.name}</div>
                   <div className="flex justify-between">
-                    <span>{i.qty} x {i.harga.toLocaleString("id-ID")}</span>
-                    <span>{(i.qty * i.harga).toLocaleString("id-ID")}</span>
+                    <span>{i.qty} x {rupiah(i.harga)}</span>
+                    <span>{rupiah(i.qty * i.harga)}</span>
                   </div>
                 </div>
               ))}

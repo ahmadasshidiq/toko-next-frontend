@@ -8,7 +8,7 @@ import SidebarTrigger from "@/components/SidebarTrigger";
 import { useRouter } from "@/lib/useAppRouter";
 import { Branch } from "../manage/branch/page";
 import { useEffect, useMemo, useState } from "react";
-import { cn, rolePillClass, exportToExcel } from "@/utils/helper";
+import { cn, rolePillClass, exportToExcel, formatRupiah, formatTanggal } from "@/utils/helper";
 import TableSkeleton from "@/components/TableSkeleton";
 import TableEmpty from "@/components/TableEmpty";
 import ActionMenu from "@/components/ActionMenu";
@@ -192,14 +192,14 @@ export default function Page() {
           </td>
         )}
         {columns.name.visible && (
-          <td className="px-5 py-3 text-sm text-gray-900">{r.name}</td>
+          <td className="px-5 py-3 text-sm text-gray-900">{r.kasirName || r.name}</td>
         )}
         {columns.date.visible && (
-          <td className="px-5 py-3 text-sm text-gray-700">{r.date}</td>
+          <td className="px-5 py-3 text-sm text-gray-700">{formatTanggal(r.date)}</td>
         )}
         {columns.jumlahTransaksi.visible && (
           <td className="px-5 py-3 text-sm text-gray-700">
-            {r.jumlahTransaksi.toLocaleString("id")}
+            {formatRupiah(r.jumlahTransaksi)}
           </td>
         )}
         <td className="px-5 py-3 text-right">
@@ -255,9 +255,9 @@ export default function Page() {
       visibleCols.map(([key]) => {
         if (key === "namaCabang") return r.branch?.name || "-";
         if (key === "noInvoice") return r.noInvoice?.toUpperCase() || "-";
-        if (key === "name") return r.name;
-        if (key === "date") return r.date;
-        if (key === "jumlahTransaksi") return r.jumlahTransaksi?.toLocaleString("id-ID");
+        if (key === "name") return r.kasirName || r.name;
+        if (key === "date") return formatTanggal(r.date);
+        if (key === "jumlahTransaksi") return formatRupiah(r.jumlahTransaksi);
         return "";
       })
     );

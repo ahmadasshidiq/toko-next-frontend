@@ -73,3 +73,18 @@ export function exportToExcel(
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** 640000 -> "Rp 640.000" */
+export function formatRupiah(n: number | null | undefined) {
+  return `Rp ${Math.round(Number(n) || 0).toLocaleString("id-ID")}`;
+}
+
+/** "2026-12-09" / "2026-12-09T10:41:40+07:00" -> "9 Des 2026" atau "9 Des 2026, 10.41" */
+export function formatTanggal(value: string | null | undefined) {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return value;
+  const date = d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+  if (!value.includes("T")) return date;
+  return `${date}, ${d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`;
+}
