@@ -56,7 +56,7 @@ function getUser() {
 
 /** Hanya owner & admin boleh mencatat stok masuk/keluar dan mengubah mode ketat. */
 function canWrite(u: { owner?: boolean; parent?: string | null; role?: string }) {
-  return Boolean(u.owner) || !u.parent || u.role === "admin";
+  return Boolean(u.owner) || !u.parent || u.role?.toLowerCase() === "admin";
 }
 
 function JournalPage() {

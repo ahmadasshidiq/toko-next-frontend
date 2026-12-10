@@ -197,6 +197,7 @@ export default function Page() {
               }
               className="flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-jax-lime"
             >
+              <option value="Admin">Admin</option>
               <option value="Kasir">Kasir</option>
               <option value="Gudang">Gudang</option>
             </select>

@@ -6,7 +6,8 @@ export function includesText(value: string, q: string) {
   return value.toLowerCase().includes(q);
 }
 
-export function rolePillClass(role: String) {
+export function rolePillClass(value: string) {
+  const role = value?.toLowerCase();
   return cn(
     "inline-flex items-center rounded-full px-3 py-1 text-xs font-medium",
     role === "admin" && "bg-jax-lime text-white",
